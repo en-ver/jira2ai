@@ -1,6 +1,6 @@
 [project]
 name = "jira2cli"
-version = "0.9.0"
+version = "0.9.1"
 description = "CLI for Jira AI integrations powered by jira2py helpers"
 readme = "README.md"
 authors = [
@@ -8,7 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-    "jira2py==0.16.0",
+    "jira2py==0.16.2",
     "typer>=0.16.0",
 ]
 

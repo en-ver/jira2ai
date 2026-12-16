@@ -44,7 +44,7 @@ def test_jira2mcp_fastmcp_dependency_is_bounded_and_registry_locked() -> None:
         entry["specifier"] for entry in requires_dist if entry["name"] == "fastmcp"
     } == {">=3.2.0,<4"}
     for package in (fastmcp, fastmcp_slim):
-        assert package["version"] == "3.4.7"
+        assert package["version"] == "3.4.16"
         assert package["source"] == {"registry": "https://pypi.org/simple"}
         assert package["sdist"]["url"].startswith("https://files.pythonhosted.org/")
         assert package["wheels"][0]["url"].startswith("https://files.pythonhosted.org/")

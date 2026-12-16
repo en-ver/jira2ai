@@ -2,6 +2,6 @@
 
 from .cli import app, main
 
-__version__ = "0.9.0"
+__version__ = "0.9.1"
 
 __all__ = ["__version__", "app", "main"]
