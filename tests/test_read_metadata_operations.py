@@ -165,17 +165,21 @@ def comments_response() -> dict[str, object]:
 @pytest.fixture
 def issue_types_response() -> dict[str, object]:
     return {
-        "values": [
+        "startAt": 0,
+        "total": 2,
+        "issueTypes": [
             {"id": "10001", "name": "Bug", "subtask": False},
             {"id": "10002", "name": "Task", "subtask": False},
-        ]
+        ],
     }
 
 
 @pytest.fixture
 def create_fields_response() -> dict[str, object]:
     return {
-        "values": [
+        "startAt": 0,
+        "total": 2,
+        "fields": [
             {
                 "fieldId": "summary",
                 "name": "Summary",
@@ -188,7 +192,7 @@ def create_fields_response() -> dict[str, object]:
                 "required": False,
                 "schema": {"type": "string", "custom": "textarea"},
             },
-        ]
+        ],
     }
 
 
@@ -297,15 +301,15 @@ def test_fields_operations_return_mode_specific_raw_payloads(
     create_fields_result = helpers.metadata.create_fields("PROJ", "bug")
     edit_fields_result = helpers.metadata.edit_fields("PROJ-123")
 
-    assert issue_types_result.data == issue_types_response["values"]
+    assert issue_types_result.data == issue_types_response["issueTypes"]
     assert "Issue types for PROJ:" in issue_types_result.text
     assert "• Bug (id: 10001)" in issue_types_result.text
 
     assert api._methods["get_create_fields"].calls == [
-        {"project_id_or_key": "PROJ", "issue_type_id": "10001"}
+        {"project_id_or_key": "PROJ", "issue_type_id": "10001", "start_at": 0}
     ]
     create_fields_data = cast(list[dict[str, object]], create_fields_result.data)
-    assert create_fields_data == create_fields_response["values"]
+    assert create_fields_data == create_fields_response["fields"]
     assert create_fields_data[0]["schema"] == {"type": "string"}
     assert create_fields_data[1]["schema"] == {
         "type": "string",
@@ -583,7 +587,7 @@ def test_fields_tool_create_mode_is_thin_adapter(
     assert isinstance(result, str)
     assert "Fields for PROJ / Bug:" in result
     assert api._methods["get_create_issue_types"].calls == [
-        {"project_id_or_key": "PROJ"}
+        {"project_id_or_key": "PROJ", "start_at": 0}
     ]
 
 

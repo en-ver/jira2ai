@@ -16,19 +16,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_wrappers_pin_published_jira2py_with_release_versions() -> None:
     lock = tomllib.loads((ROOT / "uv.lock").read_text())
-    jira2py = next(
-        package
-        for package in lock["package"]
-        if package["name"] == "jira2py" and package["version"] == "0.16.0"
-    )
+    expected_core_version = "0.16.2"
+    jira2py = next(p for p in lock["package"] if p["name"] == "jira2py")
+    assert jira2py["version"] == expected_core_version
 
-    expected_versions = {"jira2cli": "0.9.0", "jira2mcp": "0.9.0"}
+    expected_versions = {"jira2cli": "0.9.1", "jira2mcp": "0.9.1"}
     for package_name, expected_version in expected_versions.items():
         project = tomllib.loads(
             (ROOT / "packages" / package_name / "pyproject.toml").read_text()
         )["project"]
         assert project["version"] == expected_version
-        assert "jira2py==0.16.0" in project["dependencies"]
+        assert f"jira2py=={expected_core_version}" in project["dependencies"]
         assert not any(
             dependency.startswith("httpx") for dependency in project["dependencies"]
         )
@@ -40,12 +38,12 @@ def test_wrappers_pin_published_jira2py_with_release_versions() -> None:
         requires_dist = locked_wrapper["metadata"]["requires-dist"]
         assert {
             entry["specifier"] for entry in requires_dist if entry["name"] == "jira2py"
-        } == {"==0.16.0"}
+        } == {f"=={expected_core_version}"}
 
     assert jira2py["source"] == {"registry": "https://pypi.org/simple"}
     assert jira2py["sdist"]["url"].startswith("https://files.pythonhosted.org/")
     assert jira2py["wheels"][0]["url"].startswith("https://files.pythonhosted.org/")
-    assert jira2py_version == "0.16.0"
+    assert jira2py_version == expected_core_version
 
     mcp_project = tomllib.loads(
         (ROOT / "packages" / "jira2mcp" / "pyproject.toml").read_text()
